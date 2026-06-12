@@ -1,0 +1,20 @@
+{
+  "envId": "replace-with-your-cloudbase-env-id",
+  "framework": {
+    "name": "battery-literature-knowledge-dashboard",
+    "plugins": {
+      "website": {
+        "use": "@cloudbase/framework-plugin-website",
+        "inputs": {
+          "outputPath": "dist",
+          "cloudPath": "/",
+          "ignore": [
+            ".git",
+            "node_modules",
+            "release"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build",
+    "package:tencent": "powershell -ExecutionPolicy Bypass -File scripts/package-tencent.ps1",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {

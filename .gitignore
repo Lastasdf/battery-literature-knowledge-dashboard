@@ -2,6 +2,8 @@ node_modules/
 dist/
 work/
 outputs/
+release/
+cloudbaserc.json
 *.tsbuildinfo
 vite.config.js
 vite.config.d.ts
