@@ -18,9 +18,9 @@ export default function KnowledgeWorkspace({
   onSelectEntry,
 }: KnowledgeWorkspaceProps) {
   const stageNotes = [
-    { label: "内容状态", value: "示例数据" },
+    { label: "当前范围", value: `${entries.length} 条候选` },
     { label: "复核重点", value: "术语 / 表述 / 依据" },
-    { label: "入库条件", value: "专家确认后纳入" },
+    { label: "入库条件", value: "确认后沉淀" },
   ];
 
   return (
@@ -29,10 +29,10 @@ export default function KnowledgeWorkspace({
         <div className="section-header">
           <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-start 2xl:justify-between">
             <div>
-              <p className="ledger-label">单篇文献工作区</p>
+              <p className="ledger-label">单篇论文工作区</p>
               <h2 className="mt-1 text-lg font-semibold text-ink">{selectedPaper.title}</h2>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-graphite">
-                这里保留单篇论文上下文。候选条目可在右侧复核，也可进入全量条目页集中整理。
+                保留当前论文的来源上下文。选中条目会同步到右侧复核面板，也可进入条目整理页集中修改。
               </p>
             </div>
             <div className="grid min-w-[390px] gap-3">
@@ -55,7 +55,7 @@ export default function KnowledgeWorkspace({
                 type="button"
               >
                 <ListChecks aria-hidden="true" size={15} />
-                进入全量整理
+                进入条目整理
               </button>
             </div>
           </div>
@@ -63,7 +63,7 @@ export default function KnowledgeWorkspace({
 
         <div className="border-b border-line bg-note px-5 py-3">
           <div className="flex flex-wrap items-center gap-2 text-xs text-graphite">
-            <span className="ledger-label mr-1">文献标签</span>
+            <span className="ledger-label mr-1">当前论文</span>
             <span className="rounded-[4px] border border-line bg-white px-2 py-1 font-medium text-ink">
               {selectedPaper.direction}
             </span>

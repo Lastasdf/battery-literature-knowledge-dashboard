@@ -27,6 +27,22 @@ export default function Sidebar({
 }: SidebarProps) {
   const [activeFilter, setActiveFilter] = useState<Filter>("全部");
 
+  const filterOptions = useMemo(
+    () =>
+      filters.map((filter) => ({
+        label: filter,
+        count:
+          filter === "全部"
+            ? papers.length
+            : filter === "待提取"
+              ? papers.filter((paper) => paper.status === "待提取").length
+              : filter === "待复核"
+                ? papers.filter((paper) => paper.checkStatus === "待专家复核").length
+                : papers.filter((paper) => paper.libraryStatus === "未入库").length,
+      })),
+    [papers]
+  );
+
   const visiblePapers = useMemo(() => {
     if (activeFilter === "待提取") {
       return papers.filter((paper) => paper.status === "待提取");
@@ -44,7 +60,7 @@ export default function Sidebar({
   }, [activeFilter, papers]);
 
   return (
-    <aside className="grid min-w-0 gap-5 xl:sticky xl:top-24 xl:self-start">
+    <aside className="grid min-w-0 gap-5 xl:sticky xl:top-[190px] xl:self-start">
       <section className="dashboard-section overflow-hidden">
         <div className="section-header">
           <div className="flex items-start justify-between gap-3">
@@ -58,14 +74,17 @@ export default function Sidebar({
           </div>
 
           <div className="control-shell mt-4 grid grid-cols-2 gap-1">
-            {filters.map((filter) => (
+            {filterOptions.map((filter) => (
               <button
-                className={`segment-button ${activeFilter === filter ? "segment-button-active" : ""}`}
-                key={filter}
-                onClick={() => setActiveFilter(filter)}
+                className={`segment-button justify-between ${activeFilter === filter.label ? "segment-button-active" : ""}`}
+                key={filter.label}
+                onClick={() => setActiveFilter(filter.label)}
                 type="button"
               >
-                {filter}
+                <span>{filter.label}</span>
+                <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] text-steel">
+                  {filter.count}
+                </span>
               </button>
             ))}
           </div>
@@ -80,7 +99,7 @@ export default function Sidebar({
               <button
                 className={`rounded-md border p-3 text-left transition hover:border-steel hover:bg-ledger ${
                   isSelected
-                    ? "border-steel bg-ice shadow-[inset_3px_0_0_#2aa8a0]"
+                    ? "border-separator bg-ice shadow-[inset_3px_0_0_#168d8f]"
                     : "border-line bg-white"
                 }`}
                 key={paper.id}
@@ -113,7 +132,9 @@ export default function Sidebar({
                     {paper.libraryStatus}
                   </span>
                 </div>
-                <p className="mt-3 text-xs leading-5 text-graphite">{paper.nextStep}</p>
+                <div className="mt-3 rounded-[5px] border border-line bg-note px-2.5 py-2">
+                  <p className="text-xs leading-5 text-graphite">{paper.nextStep}</p>
+                </div>
               </button>
             );
           })}

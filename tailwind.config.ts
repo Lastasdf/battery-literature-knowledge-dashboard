@@ -5,17 +5,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#172033",
-        line: "#d7e1ec",
+        ink: "#132033",
+        line: "#cbd8e6",
         panel: "#ffffff",
-        bench: "#f3f7fb",
-        navy: "#123a63",
-        steel: "#64748b",
-        ice: "#e8f3ff",
-        note: "#f7faff",
-        ledger: "#edf5fb",
-        graphite: "#46566a",
-        separator: "#2aa8a0",
+        bench: "#eef4fa",
+        navy: "#0e3157",
+        steel: "#5f7188",
+        ice: "#e6f3f6",
+        note: "#f6f9fc",
+        ledger: "#e9f1f7",
+        graphite: "#3f5269",
+        separator: "#168d8f",
       },
       fontFamily: {
         sans: [
@@ -29,7 +29,7 @@ export default {
         mono: ["Cascadia Mono", "SFMono-Regular", "Consolas", "monospace"],
       },
       boxShadow: {
-        panel: "0 1px 0 rgba(22, 40, 68, 0.05), 0 14px 30px rgba(29, 64, 102, 0.055)",
+        panel: "0 1px 0 rgba(19, 32, 51, 0.05), 0 18px 38px rgba(22, 58, 92, 0.075)",
       },
     },
   },

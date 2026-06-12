@@ -23,8 +23,9 @@ export default function ReviewDrawer({
   onOpenLibrary,
   onRevise,
 }: ReviewDrawerProps) {
-  const canAddToLibrary = entry.reviewStatus === "已通过";
   const isInLibrary = entry.libraryStatus === "已入库";
+  const libraryActionLabel =
+    isInLibrary ? "已入库" : entry.reviewStatus === "已通过" ? "加入知识库" : "通过并入库";
 
   return (
     <section className="dashboard-section overflow-hidden">
@@ -39,7 +40,7 @@ export default function ReviewDrawer({
           </span>
         </div>
         <p className="mt-2 text-sm leading-6 text-graphite">
-          候选条目通过专家复核后，才进入知识库。当前操作仅用于展示复核流程。
+          先核对知识表述与原文依据，再决定是否进入知识库。当前操作仅用于展示复核流程。
         </p>
       </div>
 
@@ -74,7 +75,7 @@ export default function ReviewDrawer({
           ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-2 border-t border-line pt-4">
+        <div className="grid grid-cols-2 gap-2 border-t border-line pt-4">
           <button className="button-secondary px-2 text-xs" type="button" onClick={() => onApprove(entry.id)}>
             <Check aria-hidden="true" size={16} />
             确认通过
@@ -84,15 +85,13 @@ export default function ReviewDrawer({
             标记修订
           </button>
           <button
-            className={`button-primary px-2 text-xs ${
-              canAddToLibrary && !isInLibrary ? "" : "cursor-not-allowed opacity-50"
-            }`}
-            disabled={!canAddToLibrary || isInLibrary}
+            className={`button-primary col-span-2 px-2 text-xs ${isInLibrary ? "cursor-not-allowed opacity-50" : ""}`}
+            disabled={isInLibrary}
             type="button"
             onClick={() => onAddToLibrary(entry.id)}
           >
             <Library aria-hidden="true" size={16} />
-            {isInLibrary ? "已入库" : "加入知识库"}
+            {libraryActionLabel}
           </button>
         </div>
 

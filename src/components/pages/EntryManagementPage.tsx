@@ -104,6 +104,10 @@ export default function EntryManagementPage({
     return scopedEntries;
   }, [activeFilter, activePaperId, entries]);
 
+  const selectedEntryInCurrentView = Boolean(
+    selectedEntry && visibleEntries.some((entry) => entry.id === selectedEntry.id)
+  );
+
   const updateDraft = (field: keyof KnowledgeEntry, value: string) => {
     setDraft((current) => ({ ...current, [field]: value }));
   };
@@ -199,7 +203,7 @@ export default function EntryManagementPage({
   };
 
   return (
-    <main className="mx-auto grid max-w-[1680px] gap-5 px-6 py-5 xl:grid-cols-[minmax(0,1fr)_430px]">
+    <main className="mx-auto grid max-w-[1680px] gap-5 px-8 py-6 xl:grid-cols-[minmax(0,1fr)_440px]">
       <section className="dashboard-section overflow-hidden">
         <div className="section-header">
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
@@ -207,7 +211,7 @@ export default function EntryManagementPage({
               <p className="ledger-label">提取结果整理</p>
               <h2 className="mt-1 text-lg font-semibold text-ink">全部候选知识条目</h2>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-graphite">
-                汇总各论文中的候选条目，支持手动修订、删除、状态调整和知识库入库。
+                汇总各论文中的候选条目，支持手动修订、删除、状态调整和知识库入库。保存后会同步回单篇论文工作区。
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -291,7 +295,7 @@ export default function EntryManagementPage({
                 return (
                   <tr
                     className={`cursor-pointer border-b border-line transition hover:bg-ledger ${
-                      isSelected ? "bg-ice" : "bg-white"
+                      isSelected ? "bg-ice shadow-[inset_3px_0_0_#168d8f]" : "bg-white"
                     }`}
                     key={entry.id}
                     onClick={() => requestSelectEntry(entry)}
@@ -334,7 +338,7 @@ export default function EntryManagementPage({
         </div>
       </section>
 
-      <aside className="grid min-w-0 gap-5 xl:sticky xl:top-24 xl:self-start">
+      <aside className="grid min-w-0 gap-5 xl:sticky xl:top-[190px] xl:self-start">
         <section className="dashboard-section overflow-hidden">
           <div className="section-header">
             <div className="flex items-start justify-between gap-3">
@@ -355,6 +359,11 @@ export default function EntryManagementPage({
             <p className="mt-2 text-sm leading-6 text-graphite">
               可调整条目名称、知识表述、原文依据与处理状态，修改会同步到单篇论文工作区。
             </p>
+            {selectedEntry && !selectedEntryInCurrentView ? (
+              <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
+                当前编辑条目不在左侧筛选结果中；可切回“全部”或继续保存当前修改。
+              </p>
+            ) : null}
           </div>
 
           {selectedEntry ? (

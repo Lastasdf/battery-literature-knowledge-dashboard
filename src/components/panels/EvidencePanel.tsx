@@ -14,10 +14,10 @@ export default function EvidencePanel({ selectedEntry, selectedPaper }: Evidence
             <p className="ledger-label">证据槽位</p>
             <h2 className="section-heading mt-1">原文依据追溯</h2>
           </div>
-          <span className="status-badge border-slate-200 bg-note text-graphite">预留接口</span>
+          <span className="status-badge border-[#b8dce0] bg-ice text-navy">预留接口</span>
         </div>
         <p className="mt-2 text-sm leading-6 text-graphite">
-          每条入库知识都应绑定来源论文、原文片段和页码位置，用于专家回看与设计依据追溯。
+          每条入库知识都应绑定来源论文、原文片段和页码位置，用于专家回看和设计依据追溯。
         </p>
       </div>
 
@@ -32,16 +32,16 @@ export default function EvidencePanel({ selectedEntry, selectedPaper }: Evidence
           </p>
         </div>
 
-        <div className="rounded-lg border border-line bg-note p-4">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="ledger-label">原文片段</p>
               <p className="mt-2 text-sm font-semibold text-ink">等待论文解析结果写入</p>
             </div>
-            <span className="status-badge border-slate-200 bg-white text-graphite">待补充</span>
+            <span className="status-badge border-amber-200 bg-white text-amber-700">待补充</span>
           </div>
-          <p className="mt-3 text-sm leading-6 text-graphite">
-            接入真实 PDF 解析后，这里展示与当前知识条目对应的句子或段落摘录。
+          <p className="mt-3 text-sm leading-6 text-amber-800">
+            接入真实 PDF 解析后，这里展示与当前知识条目对应的句子、段落或页码位置。
           </p>
         </div>
 

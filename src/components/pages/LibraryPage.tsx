@@ -104,9 +104,26 @@ export default function LibraryPage({
 
   const viewTabs: { id: LibraryView; label: string; hint: string; value: number }[] = [
     { id: "structure", label: "结构视图", hint: "实体与关系", value: graphNodes.length },
-    { id: "entries", label: "条目视图", hint: "入库整理", value: readyEntries.length + libraryEntries.length },
+    { id: "entries", label: "条目视图", hint: "入库整理", value: entries.length },
     { id: "modules", label: "扩展视图", hint: "后续展示", value: buckets.length },
   ];
+  const viewIntro: Record<LibraryView, { title: string; description: string }> = {
+    structure: {
+      title: "知识沉淀与结构视图",
+      description:
+        "当前以演示数据说明知识如何从论文条目进入可复用知识库。真实接入后可切换为图谱、条目看板或证据索引。",
+    },
+    entries: {
+      title: "知识条目入库看板",
+      description:
+        "按处理状态查看条目流转，区分候选池、待入库和已入库内容，便于人工筛选和后续沉淀。",
+    },
+    modules: {
+      title: "知识库扩展视图",
+      description:
+        "预留图谱、证据索引、设计约束和指标矩阵等展示形态，后续可接入真实知识库服务。",
+    },
+  };
 
   const handleChangeLibraryView = (view: LibraryView) => {
     setActiveView(view);
@@ -312,7 +329,29 @@ export default function LibraryPage({
   );
 
   const renderEntryBoard = () => {
-    const boardEntries = entries;
+    const candidateEntries = entries.filter(
+      (entry) => entry.libraryStatus !== "已入库" && !isReadyForLibrary(entry)
+    );
+    const boardSections = [
+      {
+        label: "已入库",
+        hint: "已通过复核，可进入知识库展示",
+        entries: libraryEntries,
+        badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-700",
+      },
+      {
+        label: "待入库",
+        hint: "已通过复核，等待沉淀",
+        entries: readyEntries,
+        badgeClass: "border-[#b8dce0] bg-ice text-navy",
+      },
+      {
+        label: "候选池",
+        hint: "仍需复核、修订或补齐依据",
+        entries: candidateEntries,
+        badgeClass: "border-slate-200 bg-note text-graphite",
+      },
+    ];
 
     return (
       <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
@@ -323,7 +362,7 @@ export default function LibraryPage({
                 <p className="ledger-label">条目视图</p>
                 <h2 className="section-heading mt-1">知识库条目看板</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-graphite">
-                  集中查看候选、待入库和已入库内容。真实接入后可扩展为检索、筛选与批量操作。
+                  按处理状态查看条目流转：候选条目经人工确认后进入待入库，再沉淀为知识库内容。
                 </p>
               </div>
               <button className="button-secondary shrink-0" onClick={onOpenEntries} type="button">
@@ -334,43 +373,65 @@ export default function LibraryPage({
           </div>
 
           <div className="grid gap-3 p-4">
-            {boardEntries.length > 0 ? (
-              boardEntries.map((entry) => {
-                const paper = findPaperForEntry(papers, entry);
-                const isSelected = entry.id === selectedEntry?.id;
-
-                return (
-                  <button
-                    className={`rounded-lg border bg-white p-4 text-left transition hover:border-separator hover:bg-ice ${
-                      isSelected ? "border-separator bg-ice" : "border-line"
-                    }`}
-                    key={entry.id}
-                    onClick={() => onSelectEntry(entry)}
-                    type="button"
-                  >
-                    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_160px_120px] xl:items-start">
-                      <div>
-                        <p className="ledger-label">{entry.knowledgeType}</p>
-                        <h3 className="mt-1 text-sm font-semibold leading-6 text-ink">{entry.title}</h3>
-                        <p className="mt-2 text-xs leading-5 text-navy">{getEntryRelationText(entry)}</p>
-                        <p className="mt-2 text-xs leading-5 text-graphite">{paper?.title ?? "来源论文待补充"}</p>
-                      </div>
-                      <div className="quiet-card px-3 py-2 text-xs leading-5 text-graphite">
-                        <p className="ledger-label">原文依据</p>
-                        <p className="mt-1 font-medium text-ink">{entry.evidence}</p>
-                      </div>
-                      <div className="flex flex-wrap gap-2 xl:justify-end">
-                        <span className={`status-badge ${getStatusClass(entry.reviewStatus)}`}>
-                          {entry.reviewStatus}
-                        </span>
-                        <span className={`status-badge ${getStatusClass(entry.libraryStatus)}`}>
-                          {entry.libraryStatus}
-                        </span>
-                      </div>
+            {entries.length > 0 ? (
+              boardSections.map((section) => (
+                <section className="rounded-lg border border-line bg-note p-3" key={section.label}>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-ink">{section.label}</h3>
+                      <p className="mt-1 text-xs text-graphite">{section.hint}</p>
                     </div>
-                  </button>
-                );
-              })
+                    <span className={`status-badge ${section.badgeClass}`}>
+                      {section.entries.length} 条
+                    </span>
+                  </div>
+
+                  {section.entries.length > 0 ? (
+                    <div className="grid gap-2">
+                      {section.entries.map((entry) => {
+                        const paper = findPaperForEntry(papers, entry);
+                        const isSelected = entry.id === selectedEntry?.id;
+
+                        return (
+                          <button
+                            className={`rounded-lg border bg-white p-4 text-left transition hover:border-separator hover:bg-ice ${
+                              isSelected ? "border-separator bg-ice shadow-[inset_3px_0_0_#168d8f]" : "border-line"
+                            }`}
+                            key={entry.id}
+                            onClick={() => onSelectEntry(entry)}
+                            type="button"
+                          >
+                            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_160px_120px] xl:items-start">
+                              <div>
+                                <p className="ledger-label">{entry.knowledgeType}</p>
+                                <h3 className="mt-1 text-sm font-semibold leading-6 text-ink">{entry.title}</h3>
+                                <p className="mt-2 text-xs leading-5 text-navy">{getEntryRelationText(entry)}</p>
+                                <p className="mt-2 text-xs leading-5 text-graphite">{paper?.title ?? "来源论文待补充"}</p>
+                              </div>
+                              <div className="quiet-card px-3 py-2 text-xs leading-5 text-graphite">
+                                <p className="ledger-label">原文依据</p>
+                                <p className="mt-1 font-medium text-ink">{entry.evidence}</p>
+                              </div>
+                              <div className="flex flex-wrap gap-2 xl:justify-end">
+                                <span className={`status-badge ${getStatusClass(entry.reviewStatus)}`}>
+                                  {entry.reviewStatus}
+                                </span>
+                                <span className={`status-badge ${getStatusClass(entry.libraryStatus)}`}>
+                                  {entry.libraryStatus}
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="rounded-md border border-dashed border-line bg-white px-4 py-5 text-center">
+                      <p className="text-xs font-semibold text-steel">暂无条目</p>
+                    </div>
+                  )}
+                </section>
+              ))
             ) : (
               <div className="rounded-lg border border-dashed border-line bg-note px-4 py-10 text-center">
                 <Database aria-hidden="true" className="mx-auto text-steel" size={28} />
@@ -437,15 +498,15 @@ export default function LibraryPage({
   );
 
   return (
-    <main className="mx-auto grid max-w-[1680px] gap-5 px-6 py-5">
+    <main className="mx-auto grid max-w-[1680px] gap-5 px-8 py-6">
       <section className="dashboard-section overflow-hidden">
         <div className="section-header">
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_520px] xl:items-start">
             <div>
               <p className="ledger-label">知识库展示</p>
-              <h2 className="mt-1 text-xl font-semibold text-ink">知识沉淀与结构视图</h2>
+              <h2 className="mt-1 text-xl font-semibold text-ink">{viewIntro[activeView].title}</h2>
               <p className="mt-2 max-w-4xl text-sm leading-6 text-graphite">
-                当前以演示数据说明知识如何从论文条目进入可复用知识库。真实接入后可切换为图谱、条目看板或证据索引。
+                {viewIntro[activeView].description}
               </p>
             </div>
             <div className="control-shell grid grid-cols-3 gap-1">

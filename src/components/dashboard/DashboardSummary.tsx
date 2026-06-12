@@ -17,38 +17,38 @@ export default function DashboardSummary({
 }: DashboardSummaryProps) {
   const actionHint =
     metrics.readyForLibrary > 0
-      ? `${metrics.readyForLibrary} 条已通过复核，可进入知识库`
+      ? `${metrics.readyForLibrary} 条已通过复核，可加入知识库展示`
       : metrics.pendingReview > 0
-        ? "先完成待复核条目，再进入知识库沉淀"
-        : "添加论文后开始整理候选知识条目";
+        ? "优先处理待复核条目，确认后再进入知识库"
+        : "添加论文后，从单篇文献开始整理候选条目";
 
   const summaryItems = [
     {
       eyebrow: "文献准备",
       label: "论文队列",
       value: papers.length,
-      hint: "按单篇论文进入整理",
+      hint: "按单篇论文进入提取与复核流程",
       icon: BookOpen,
     },
     {
       eyebrow: "条目结构",
       label: "候选条目",
       value: metrics.totalEntries,
-      hint: "用于演示条目整理流程",
+      hint: "当前为演示数据，后续替换为真实提取结果",
       icon: LayoutList,
     },
     {
       eyebrow: "质量复核",
-      label: "待专家复核",
+      label: "待复核",
       value: metrics.pendingReview,
-      hint: "术语、表述、原文依据待核对",
+      hint: "人工确认术语、表述和原文依据",
       icon: ShieldCheck,
     },
     {
       eyebrow: "知识沉淀",
-      label: "已入库知识",
-      value: metrics.storedInLibrary,
-      hint: "通过复核后加入",
+      label: "依据待补齐",
+      value: metrics.evidencePending,
+      hint: "真实接入后需绑定原文片段和页码",
       icon: Database,
     },
   ];
@@ -82,7 +82,7 @@ export default function DashboardSummary({
           <p className="ledger-label">当前建议</p>
           <p className="mt-1 text-sm font-semibold text-ink">{actionHint}</p>
           <p className="mt-1 text-xs leading-5 text-graphite">
-            单篇工作区用于查看来源上下文；全量条目页用于批量修订、删除和入库。
+            单篇工作区用于查看来源上下文；条目整理页用于集中修订、删除和入库；知识库页用于预览沉淀结果。
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">

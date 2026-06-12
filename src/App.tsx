@@ -99,19 +99,18 @@ export default function App() {
   }, [toast]);
 
   const updateEntry = (entryId: string, patch: Partial<KnowledgeEntry>) => {
-    const nextEntries = knowledgeEntries.map((entry) => {
-      if (entry.id !== entryId) {
-        return entry;
-      }
+    setKnowledgeEntries((currentEntries) => {
+      const nextEntries = currentEntries.map((entry) => {
+        if (entry.id !== entryId) {
+          return entry;
+        }
 
-      return { ...entry, ...normalizeEntryPatch(entry, patch) };
+        return { ...entry, ...normalizeEntryPatch(entry, patch) };
+      });
+
+      setPapers((currentPapers) => syncPapersWithEntries(currentPapers, nextEntries));
+      return nextEntries;
     });
-
-    setKnowledgeEntries(nextEntries);
-    setPapers((currentPapers) => syncPapersWithEntries(currentPapers, nextEntries));
-    setSelectedEntryId((currentEntryId) =>
-      currentEntryId === entryId ? entryId : currentEntryId
-    );
   };
 
   const saveEntry = (entryId: string, patch: Partial<KnowledgeEntry>) => {
@@ -231,7 +230,7 @@ export default function App() {
       />
 
       {activeView === "paper" ? (
-        <main className="mx-auto grid max-w-[1680px] gap-5 px-6 py-5 xl:grid-cols-[320px_minmax(0,1fr)_390px]">
+        <main className="mx-auto grid max-w-[1680px] gap-5 px-8 py-6 xl:grid-cols-[300px_minmax(0,1fr)_360px]">
           <Sidebar
             canDeletePaper={papers.length > 1}
             entryCountByPaperId={knowledgeMetrics.entryCountByPaperId}
@@ -258,7 +257,7 @@ export default function App() {
             />
           </section>
 
-          <aside className="grid min-w-0 gap-5 xl:sticky xl:top-24 xl:self-start">
+          <aside className="grid min-w-0 gap-5 xl:sticky xl:top-[190px] xl:self-start">
             {activeEntry ? (
               <>
                 <ReviewDrawer
